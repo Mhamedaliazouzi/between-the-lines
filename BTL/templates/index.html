@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static bilingual %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <h1>{% t "Your magic lives in the moments most people miss" "سحرك يكمن في اللحظات التي يغفل عنها معظم الناس" %}</h1>
+        <p>{% t "Clear information about ADHD, autism and social anxiety for children and the people who love them, with videos from specialists." "معلومات واضحة عن فرط الحركة والتوحد والقلق الاجتماعي للأطفال ولمن يحبونهم، مع مقاطع فيديو من مختصين." %}</p>
+    </div>
+    <img class="hero-mark" src="{% static 'images/mark.svg' %}" alt="" width="244" height="192">
+</section>
+
+<section class="wrap">
+    <h2>{% t "Where would you like to start?" "من أين تود أن تبدأ؟" %}</h2>
+    <ul class="topics">
+        {% for topic in topics %}
+        <li>
+            <a class="topic topic-{{ topic.key }}" href="{% url topic.url %}">
+                <span class="topic-name">{% t topic.name.0 topic.name.1 %}</span>
+                <span class="topic-summary">{% t topic.summary.0 topic.summary.1 %}</span>
+                <svg class="arrow" viewBox="0 0 32 16" aria-hidden="true"><path d="M0 8h30M23 1l7 7-7 7" /></svg>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="promise">
+    <div class="wrap">
+        <p>{% t "You have a voice." "لديك صوت." %}</p>
+        <p>{% t "You are important." "أنت مهم." %}</p>
+        <p>{% t "You are respected." "أنت محترم." %}</p>
+        <p class="promise-traits">{% t "Resilient, worthy, brave, powerful." "مرن، جدير، شجاع، قوي." %}</p>
+    </div>
+</section>
+
+<section class="wrap" id="specialists">
+    <h2>{% t "The people behind the answers" "الأشخاص وراء الإجابات" %}</h2>
+    <p class="lead">{% t "Each specialist has recorded short videos answering the questions families ask most." "سجّل كل مختص مقاطع قصيرة يجيب فيها عن أكثر الأسئلة التي تطرحها العائلات." %}</p>
+    {% include '_doctor_list.html' %}
+</section>
+{% endblock %}

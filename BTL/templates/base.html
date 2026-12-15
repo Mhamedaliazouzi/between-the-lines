@@ -1,0 +1,50 @@
+{% load static bilingual %}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Between The Lines{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/mark.svg' %}">
+    <link rel="alternate icon" href="{% static 'images/logo.ico' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600&display=swap">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <!-- In the head, so a saved language applies before anything is drawn -->
+    <script src="{% static 'js/language-toggle.js' %}"></script>
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main">{% t "Skip to content" "انتقل إلى المحتوى" %}</a>
+
+    {% with page=request.resolver_match.url_name %}
+    <header class="site-header">
+        <a class="brand" href="{% url 'index' %}">
+            <img src="{% static 'images/mark.svg' %}" alt="" width="46" height="36">
+            <span lang="en">Between The Lines</span>
+        </a>
+        <button class="language-toggle" type="button" onclick="toggleLanguage()">
+            <span class="en-text" lang="ar">العربية</span><span class="ar-text" lang="en">English</span>
+        </button>
+        <nav class="site-nav">
+            <a href="{% url 'adhd' %}" {% if page == 'adhd' %}aria-current="page"{% endif %}>{% t "ADHD" "فرط الحركة" %}</a>
+            <a href="{% url 'social_anxiety' %}" {% if page == 'social_anxiety' %}aria-current="page"{% endif %}>{% t "Social anxiety" "القلق الاجتماعي" %}</a>
+            <a href="{% url 'autism' %}" {% if page == 'autism' %}aria-current="page"{% endif %}>{% t "Autism" "التوحد" %}</a>
+            <a href="{% url 'index' %}#specialists">{% t "Specialists" "المختصون" %}</a>
+        </nav>
+    </header>
+    {% endwith %}
+
+    <main id="main">{% block content %}{% endblock %}</main>
+
+    <footer class="site-footer">
+        <p>{% t "The information on this site is educational and does not replace advice from a qualified professional." "المعلومات الواردة في هذا الموقع تثقيفية ولا تغني عن استشارة مختص مؤهل." %}</p>
+        <p>{% t "In danger, or worried about someone's safety? Call your local emergency number, or find a free helpline at" "في خطر، أو قلق على سلامة شخص ما؟ اتصل برقم الطوارئ المحلي، أو ابحث عن خط مساعدة مجاني على" %}
+            <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></p>
+    </footer>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

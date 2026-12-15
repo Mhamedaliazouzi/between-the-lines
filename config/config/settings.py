@@ -12,21 +12,41 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+import sys
+
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Local secrets such as GEMINI_API_KEY live in .env, next to README.md (see .env.example)
+load_dotenv(BASE_DIR.parent / '.env')
+
+# Add parent directory to path so BTL app can be found
+sys.path.insert(0, str(BASE_DIR.parent))
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-wmof(20vak47gj5wb^5mi2%9nh$(3e!8s*pu!$e_6=+6@^jqgv'
+# Render sets RENDER on its servers. On any other host, set DEBUG=false yourself.
+DEBUG = os.environ.get('DEBUG', 'false' if 'RENDER' in os.environ else 'true').lower() == 'true'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = ['*']
+if DEBUG:
+    SECRET_KEY = 'django-insecure-local-development-only'
+    ALLOWED_HOSTS = ['*']
+else:
+    SECRET_KEY = os.environ['SECRET_KEY']  # refuse to start without one
+    # ALLOWED_HOSTS is a comma-separated list, for custom domains
+    ALLOWED_HOSTS = [
+        host.strip()
+        for host in f"{os.environ.get('RENDER_EXTERNAL_HOSTNAME', '')},{os.environ.get('ALLOWED_HOSTS', '')}".split(',')
+        if host.strip()
+    ]
+    # The host's proxy ends HTTPS and reports it in this header
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
@@ -122,13 +142,17 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 STATIC_URL = '/static/'
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'BTL', 'static'),
-]
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+}
+
+# AI chat. Without a key the chatbots use their built-in answers only.
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-3.6-flash')
