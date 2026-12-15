@@ -1,0 +1,13 @@
+{% load bilingual %}
+<ul class="doctors">
+    {% for doctor in doctors %}
+    <li class="doctor">
+        <a href="{% url 'doctor_detail' doctor.slug %}">
+            <img src="{{ doctor.web_image_url }}" alt="" loading="lazy" decoding="async">
+            <h3 lang="en">{{ doctor.name }}</h3>
+            <p>{% t doctor.get_specialty_display doctor.specialty_ar %}, {% t doctor.get_topic_display doctor.topic_ar %}</p>
+            <p class="quiet">{{ doctor.location }}</p>
+        </a>
+    </li>
+    {% endfor %}
+</ul>

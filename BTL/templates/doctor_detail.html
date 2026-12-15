@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static bilingual %}
+
+{% block title %}{{ doctor.name }} | Between The Lines{% endblock %}
+{% block body_class %}page-{{ topic }}{% endblock %}
+
+{% block content %}
+<section class="profile">
+    {% if doctor.introduction_video_url %}
+    <button class="video" type="button" data-video-url="{{ doctor.get_intro_video_embeddable_url }}" data-title="{{ doctor.name }}">
+        <img src="{{ doctor.web_image_url }}" alt="">
+        <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>{% t "Watch the introduction" "شاهد التعريف" %}</span>
+    </button>
+    {% else %}
+    <img src="{{ doctor.web_image_url }}" alt="{{ doctor.name }}">
+    {% endif %}
+    <div class="profile-text">
+        <h1 lang="en">{{ doctor.name }}</h1>
+        <p class="lead">{% t doctor.get_specialty_display doctor.specialty_ar %}</p>
+        <dl>
+            <div><dt>{% t "Works on" "التخصص" %}</dt><dd><a href="{% url topic_url %}">{% t doctor.get_topic_display doctor.topic_ar %}</a></dd></div>
+            <div><dt>{% t "Location" "الموقع" %}</dt><dd>{{ doctor.location }}</dd></div>
+        </dl>
+    </div>
+</section>
+
+{% with videos=doctor.question_videos.all %}
+{% if videos %}
+<section class="wrap">
+    <h2>{% t "Questions families ask" "أسئلة تطرحها العائلات" %}</h2>
+    <div class="videos">
+        {% for video in videos %}
+        <button class="video" type="button" data-video-url="{{ video.get_embeddable_url }}" data-title="{{ doctor.name }}, {{ forloop.counter }}" aria-label="Play video {{ forloop.counter }}">
+            <img src="{% if video.thumbnail %}{{ video.thumbnail.url }}{% else %}{{ doctor.web_image_url }}{% endif %}" alt="" loading="lazy" decoding="async">
+            <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" /></svg></span>
+        </button>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endwith %}
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/video-player.js' %}"></script>{% endblock %}

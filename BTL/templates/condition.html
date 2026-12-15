@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static bilingual %}
+
+{% block title %}{{ condition.name.0 }} | Between The Lines{% endblock %}
+{% block body_class %}page-{{ topic }}{% endblock %}
+
+{% block content %}
+<section class="topic-header">
+    <div class="wrap">
+        <h1>{% t condition.name.0 condition.name.1 %}</h1>
+        <p class="topic-full-name">{% t condition.full_name.0 condition.full_name.1 %}</p>
+        <p class="lead">{% t condition.summary.0 condition.summary.1 %}</p>
+        <a class="button" href="#ask">{% t "Ask a question" "اطرح سؤالًا" %}</a>
+    </div>
+</section>
+
+<div class="wrap columns">
+    <section>
+        <h2>{% t condition.signs_title.0 condition.signs_title.1 %}</h2>
+        <ul class="ruled">
+            {% for item in condition.signs %}<li>{% t item.0 item.1 %}</li>{% endfor %}
+        </ul>
+    </section>
+    <section>
+        <h2>{% t condition.support_title.0 condition.support_title.1 %}</h2>
+        <ul class="ruled">
+            {% for item in condition.support %}<li>{% t item.0 item.1 %}</li>{% endfor %}
+        </ul>
+    </section>
+</div>
+
+<!-- Chat: text and behavior come from the chatbot-*.js files -->
+<section class="ask" id="ask" aria-labelledby="ask-title">
+    <div class="wrap ask-layout">
+        <div class="ask-intro">
+            <h2 id="ask-title">{% t "Ask a question" "اطرح سؤالًا" %}</h2>
+            {% if ai_enabled %}
+            <p>{% t "Write in English, Arabic or your own dialect. This is an AI assistant: ask about this topic, school, sleep, family, or anything on your mind." "اكتب بالعربية أو الإنجليزية أو بلهجتك. هذا مساعد ذكاء اصطناعي: اسأل عن هذا الموضوع أو المدرسة أو النوم أو العائلة أو أي شيء يشغل بالك." %}</p>
+            <p class="quiet">{% t "It can make mistakes and is not medical advice. Messages are processed by Google Gemini, so please leave out names and personal details." "قد يخطئ، وإجاباته ليست نصيحة طبية. تُعالَج الرسائل عبر Google Gemini، لذا يُرجى عدم كتابة الأسماء أو البيانات الشخصية." %}</p>
+            {% else %}
+            <p>{% t "Write in English or Arabic. Answers cover ADHD, autism, social anxiety and everyday family life." "اكتب بالعربية أو الإنجليزية. تغطي الإجابات فرط الحركة والتوحد والقلق الاجتماعي والحياة اليومية للعائلة." %}</p>
+            <p class="quiet">{% t "These are prepared answers for general information, not medical advice." "هذه إجابات معدّة مسبقًا لمعلومات عامة، وليست نصيحة طبية." %}</p>
+            {% endif %}
+        </div>
+        <div class="chat" id="chat" data-topic="{{ topic }}" data-api="{% url 'chat_api' %}" data-ai="{{ ai_enabled|yesno:'true,false' }}">
+            <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" aria-labelledby="ask-title" tabindex="0"></div>
+            <form class="chat-form" id="chat-form" autocomplete="off">
+                {% csrf_token %}
+                <label class="visually-hidden" for="user-input">{% t "Your question" "سؤالك" %}</label>
+                <textarea id="user-input" rows="1" maxlength="1000" dir="auto"></textarea>
+                <button class="button" type="submit" id="send-button">{% t "Send" "إرسال" %}</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+{% if doctors %}
+<section class="wrap">
+    <h2>{% t "Specialists on this topic" "مختصون في هذا الموضوع" %}</h2>
+    {% include '_doctor_list.html' %}
+</section>
+{% endif %}
+
+<section class="wrap">
+    <h2>{% t "Read more" "اقرأ المزيد" %}</h2>
+    <ul class="ruled links">
+        {% for url, label in condition.resources %}
+        <li><a href="{{ url }}" target="_blank" rel="noopener">{% t label.0 label.1 %}</a></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/chatbot-base.js' %}"></script>
+<script src="{% static 'js/general-chatbot.js' %}"></script>
+<script src="{% static 'js/adhd-chatbot.js' %}"></script>
+<script src="{% static 'js/anxiety-chatbot.js' %}"></script>
+<script src="{% static 'js/autism-chatbot.js' %}"></script>
+{% endblock %}
